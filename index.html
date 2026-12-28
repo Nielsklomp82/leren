@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Leren en oefenen</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff8e6,#141a2b);--card:light-dark(#fff,#1f2740);--ink:light-dark(#1b2133,#f3f1ea);--soft:light-dark(#5b6378,#b4bacb);--line:light-dark(#e8dfc6,#323c5a);--yel:#ffc928;--red:#e8452c;--blue:#2f6fde}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:clamp(20px,5vw,56px) max(4vw,14px)}
+h1,h2{font-family:Fredoka,Nunito,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,7vw,52px);margin-bottom:6px}
+.sub{color:var(--soft);margin:0 0 28px;font-weight:600}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px}
+.kid{background:var(--card);border:2px solid var(--line);border-radius:24px;padding:22px;box-shadow:0 6px 0 var(--line)}
+.kid h2{font-size:34px;display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.dot{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:22px;flex:none}
+.luuk .dot{background:var(--red)}.stijn .dot{background:var(--blue)}
+.list{display:grid;gap:10px}
+.item{display:block;text-decoration:none;color:inherit;border:2px solid var(--line);border-radius:16px;padding:14px 16px;background:var(--bg);transition:transform .15s,border-color .15s}
+.item:hover,.item:focus-visible{border-color:var(--yel);transform:translateY(-2px);outline:none}
+.item b{display:block;font-size:19px}
+.item span{color:var(--soft);font-size:15px}
+.item.new{border-color:var(--yel)}
+.item.new::after{content:"Nieuwste";display:table;margin-top:6px;font-size:13px;font-weight:800;background:var(--yel);color:#1b2133;border-radius:99px;padding:2px 10px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Leren en oefenen</h1>
+  <p class="sub">Kies je naam en dan wat je wilt oefenen.</p>
+  <div class="cols" id="cols"></div>
+</div>
+<script src="lijsten.js"></script>
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const kids=[["luuk","Luuk"],["stijn","Stijn"]];
+const L=window.LIJSTEN||{};
+document.getElementById("cols").innerHTML=kids.map(([k,n])=>`<section class="kid ${k}"><h2><span class="dot">${n[0]}</span>${n}</h2>
+<div class="list">${(L[k]||[]).map((x,i)=>`<a class="item${i===0?" new":""}" href="${esc(x.link)}"><b>${esc(x.titel)}</b><span>${esc(x.info||"")}</span></a>`).join("")||"<p>Nog niets om te oefenen.</p>"}</div></section>`).join("");
+}
+</script>
+</body>
+</html>

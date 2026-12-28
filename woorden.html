@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Woorden oefenen</title>
+<meta name="claude:search" content="Een oefenspel voor taalwoorden over het thema snelheid, voor de basisschool, met voorleesknoppen en een makkelijk-lezen-stand voor kinderen met dyslexie. Je kiest week 1, week 2 of allebei en oefent met een toets zoals die van Staal (ander woord voor, betekenis, maak de zin af, tegengestelde, wat past erbij, het midden, de trap, het boomdiagram), vragen over het tegenovergestelde en flitskaartjes. Bij elk goed antwoord rijdt een raceauto verder over de baan naar de finish.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: vrolijk en duidelijk, voor een kind van 10, geen gedoe
+   IDEA: een racebaan; elk goed antwoord = de auto rijdt verder naar de finishvlag
+   PICTURE: de baan met auto bovenaan, daaronder de vraagkaart
+   COLOUR and TYPE: asfalt-blauw, racegeel, signaalrood; Fredoka + Nunito
+   LAYOUT: één kolom, max 760px, grote knoppen */
+:root{color-scheme:light dark;--bg:light-dark(#fff8e6,#141a2b);--card:light-dark(#ffffff,#1f2740);--ink:light-dark(#1b2133,#f3f1ea);--soft:light-dark(#5b6378,#b4bacb);--line:light-dark(#e8dfc6,#323c5a);--road:#2a3250;--yel:#ffc928;--red:#e8452c;--ok:#1f9d55;--okbg:light-dark(#dff5e7,#173a29);--badbg:light-dark(#fde3dd,#45201a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:Fredoka,Nunito,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+.wrap{max-width:760px;margin:0 auto;padding:clamp(18px,4vw,40px) max(4vw,14px)}
+button{font:inherit;cursor:pointer;min-height:48px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:10px 16px;font-weight:800}
+button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+header{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px;margin-bottom:16px}
+h1{font-size:clamp(32px,6vw,46px)}
+h1 span{color:var(--red)}
+.terug{display:inline-block;margin-bottom:8px;color:var(--soft);font-weight:800;text-decoration:none}.terug:hover{text-decoration:underline}
+.sub{color:var(--soft);margin:6px 0 0;font-weight:700}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button[aria-pressed=true]{background:var(--road);color:#fff;border-color:var(--road)}
+.modes{margin:14px 0 18px}
+.modes button[aria-pressed=true]{background:var(--yel);color:#1b2133;border-color:var(--yel)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.tog{display:flex;align-items:center;gap:8px;font-size:15px}
+.tog[aria-pressed=true]{background:var(--okbg);border-color:var(--ok)}
+.tog::before{content:"";width:18px;height:18px;border-radius:5px;border:2px solid currentColor;flex:none}
+.tog[aria-pressed=true]::before{background:var(--ok);border-color:var(--ok);box-shadow:inset 0 0 0 3px var(--card)}
+.warn{color:var(--red);font-weight:700;font-size:15px;margin:0 0 12px;display:none}
+</style>
+<header>
+  <div>
+    <a class="terug" href="index.html">&larr; Naar de start</a>
+    <h1>Woorden van <span id="ttl">…</span></h1>
+    <p class="sub">Oefenen voor de woordentoets</p>
+  </div>
+  <div class="seg" id="weeks" role="group" aria-label="Kies week">
+    
+  </div>
+</header>
+<div class="seg modes" id="modes" role="group" aria-label="Kies oefening">
+  <button data-m="toets">Oefentoets</button>
+  <button data-m="toets2">Toets 2</button>
+  <button data-m="koppel">Toets 3: koppelen</button>
+  <button data-m="bet">Wat betekent het?</button>
+  <button data-m="teg">Tegengestelde</button>
+  <button data-m="kaart">Flitskaartjes</button>
+  <button data-m="lijst">Woordenlijst</button>
+</div>
+<div class="tools" role="group" aria-label="Instellingen">
+  <button class="tog" data-set="auto">Automatisch voorlezen</button>
+  <button class="tog" data-set="slow">Langzaam praten</button>
+  <button class="tog" data-set="easy">Makkelijk lezen</button>
+</div>
+<p class="warn" id="warn">Voorlezen werkt niet in deze browser. Probeer Chrome, Edge of Safari.</p>
+
+<style>
+.track{position:relative;height:96px;border-radius:18px;background:var(--road);overflow:hidden;margin-bottom:18px}
+.track::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:4px dashed #ffffff66}
+.flag{position:absolute;right:0;top:0;bottom:0;width:26px;background:repeating-conic-gradient(#fff 0 25%,#111 0 50%) 0 0/13px 13px}
+.car{position:absolute;top:50%;left:8px;width:96px;transform:translateY(-50%);transition:left .6s cubic-bezier(.3,1.4,.6,1)}
+.score{position:absolute;left:14px;top:8px;color:#fff;font-weight:800;font-size:14px}
+</style>
+<div class="track" id="track" aria-hidden="true">
+  <div class="score" id="score"></div>
+  <div class="flag"></div>
+  <svg class="car" id="car" viewBox="0 0 120 50">
+    <ellipse cx="60" cy="46" rx="52" ry="4" fill="#0006"/>
+    <path d="M8 34 Q10 22 30 20 L46 10 Q56 6 70 8 L86 20 Q108 22 112 32 L112 38 L8 38Z" fill="#e8452c"/>
+    <path d="M50 12 Q57 9 68 10 L80 20 L46 20Z" fill="#bfe7ff"/>
+    <path d="M10 30 L110 30" stroke="#ffc928" stroke-width="3"/>
+    <circle cx="32" cy="38" r="9" fill="#111"/><circle cx="32" cy="38" r="4" fill="#ccc"/>
+    <circle cx="90" cy="38" r="9" fill="#111"/><circle cx="90" cy="38" r="4" fill="#ccc"/>
+    <path d="M0 24 h6 M-4 30 h8" stroke="#fff8" stroke-width="2"/>
+  </svg>
+</div>
+
+<style>
+.card{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:clamp(18px,4vw,30px);box-shadow:0 6px 0 var(--line)}
+.q{color:var(--soft);font-weight:800;margin:0 0 6px}
+.big{font-size:clamp(30px,6vw,44px);margin-bottom:18px;overflow-wrap:anywhere}
+.opts{display:grid;gap:10px}
+.spk{width:52px;min-width:52px;height:52px;padding:0;display:inline-grid;place-items:center;border-radius:50%;background:var(--yel);border-color:var(--yel);color:#1b2133;flex:none}
+.spk svg{width:26px;height:26px}
+.spk.sm{width:44px;min-width:44px;height:44px;min-height:44px}
+.spk.sm svg{width:22px;height:22px}
+.spk.on{background:var(--red);border-color:var(--red);color:#fff}
+.qhead{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.qhead .big{margin:0}
+.opt{display:flex;gap:8px;align-items:center}
+.opt .ans{flex:1}
+.all{margin:0 0 14px;display:inline-flex;align-items:center;gap:8px}
+.all svg{width:22px;height:22px}
+body.easy{font-family:Lexend,Nunito,sans-serif;font-size:20px;line-height:1.8;letter-spacing:.04em;word-spacing:.12em}
+body.easy .big,body.easy h1{font-family:Lexend,Fredoka,sans-serif;letter-spacing:.03em}
+body.easy .ex{font-style:normal}
+body.easy .opts button.ans{font-size:20px;line-height:1.5}
+.mid{font-size:clamp(24px,4.5vw,32px)}
+.zin{font-size:1.3em;font-weight:800;margin:0 0 16px;padding:12px 16px;border-left:6px solid var(--yel);background:var(--bg);border-radius:10px}
+.venn{position:relative;display:grid;grid-template-columns:1fr .75fr 1fr;align-items:center;height:150px;max-width:520px;margin:0 0 16px}
+.ring{position:absolute;top:0;bottom:0;width:62%;border:3px solid var(--road);border-radius:50%;background:light-dark(#fff3c2b0,#2b3352b0)}
+:root[data-theme=dark] .ring{border-color:#8fa0d8}
+.ring.l{left:0}.ring.r{right:0}
+.venn span{position:relative;text-align:center;font-weight:800;padding:0 6px;line-height:1.25;overflow-wrap:anywhere}
+.venn .qm,.step.qm{font-size:26px;color:var(--red)}
+.step{border:2px solid var(--road);border-radius:12px;padding:8px 14px;background:var(--card);font-weight:800;text-align:center;width:min(240px,60%)}
+:root[data-theme=dark] .step{border-color:#8fa0d8}
+.step.qm{border-style:dashed;padding:2px 14px}
+.trap{display:grid;gap:8px;margin:0 0 16px}
+.boom{display:flex;align-items:center;gap:0;margin:0 0 16px}
+.boom>.step{width:auto;min-width:90px}
+.br{display:grid;gap:8px;border-left:3px solid var(--road);padding-left:14px;margin-left:18px;position:relative}
+.br .step{width:auto}
+.let{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--bg);margin-right:10px;font-weight:800;flex:none}
+.opts button.ans{display:flex;align-items:center;text-align:left;font-weight:700;padding:14px 16px}
+.opts button:hover:not(:disabled){border-color:var(--yel)}
+.opts .good{background:var(--okbg);border-color:var(--ok)}
+.opts .bad{background:var(--badbg);border-color:var(--red)}
+.fb{margin-top:16px;padding:14px 16px;border-radius:14px;background:var(--bg);display:none}
+.fb.show{display:block}
+.fb b{font-family:Fredoka,sans-serif;font-size:20px}
+.ex{font-style:italic;color:var(--soft);margin:6px 0 0}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.go{background:var(--red);color:#fff;border-color:var(--red)}
+.ok{background:var(--ok);color:#fff;border-color:var(--ok)}
+.kop{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:10px}
+.kcol{display:grid;gap:10px;align-content:start}
+.kc{text-align:left;font-weight:700;padding:10px 12px;line-height:1.3;transition:transform .15s;hyphens:auto;overflow-wrap:anywhere}
+@media(max-width:480px){.kop{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:8px}.kc{font-size:15px;padding:8px 9px}.km{font-size:14px}}
+.km{font-weight:600;font-size:.92em;hyphens:manual;overflow-wrap:break-word}
+.kc.sel{border-color:var(--yel);background:light-dark(#fff3c2,#4a4120);transform:scale(1.03)}
+.kc.good{background:var(--okbg);border-color:var(--ok);opacity:.65}
+.kc.bad{background:var(--badbg);border-color:var(--red)}
+.flip{min-height:190px;width:100%;display:grid;place-items:center;text-align:center;border-style:dashed}
+.flip .big{margin:0}
+.hint{color:var(--soft);font-size:14px;text-align:center;margin:8px 0 0}
+table{width:100%;border-collapse:collapse}
+td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{font-weight:800;width:38%}
+.wk{color:var(--soft);font-size:14px}
+</style>
+<main class="card" id="app" aria-live="polite"></main>
+<p class="hint"><span id="bron"></span> De oefentoets heeft dezelfde soort vragen als de echte toets van Staal. Bij de oefentoets is het goede antwoord altijd precies de betekenis van het woordkaartje. Toets 2 werkt andersom: daar kies je steeds het woord van het kaartje. Bij toets 3 koppel je de woorden aan de betekenissen van de kaartjes. De voorbeeldzinnen en tegengestelden zijn extra, om het te snappen. Tik op een gele luidspreker om iets te laten voorlezen.</p>
+
+</div>
+<script>
+{
+const P=new URLSearchParams(location.search);
+const LID=(P.get("lijst")||"snelheid").toLowerCase().replace(/[^a-z0-9-]/g,"");
+const sc=document.createElement("script");sc.src=`lijst-${LID}.js`;
+sc.onload=()=>init(window.LIJST);
+sc.onerror=()=>{document.getElementById("app").textContent="Deze woordenlijst kon niet geladen worden."};
+document.head.appendChild(sc);
+function init(L){
+const W=L.W,T=L.T||{},B=L.B||[],S=L.S||{},ODD=L.ODD||[];
+document.title=`Woorden oefenen: ${L.titel}`;
+document.getElementById("ttl").textContent=L.titel;
+document.getElementById("bron").textContent=L.bron||"";
+const weeks=[...new Set(W.map(w=>w[2]))].sort((a,b)=>a-b);
+document.getElementById("weeks").innerHTML=weeks.length>1?weeks.map(n=>`<button data-w="${n}">Week ${n}</button>`).join("")+`<button data-w="0">Allebei</button>`:"";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const WM=Object.fromEntries(W.map(w=>[w[0],w]));
+let week=0,mode="toets",queue=[],total=0,done=0,fout=0;
+const set={auto:true,slow:false,easy:false};
+try{week=+(localStorage.getItem(LID+":wk")??0);mode=localStorage.getItem("md")||"toets";Object.assign(set,JSON.parse(localStorage.getItem("set")||"{}"))}catch(e){}
+if(!["toets","toets2","koppel","bet","teg","kaart","lijst"].includes(mode))mode="toets";
+if(!weeks.includes(week))week=0;
+
+/* ---- voorlezen ---- */
+const TTS="speechSynthesis" in window;
+let nlVoice=null;
+function pickVoice(){if(!TTS)return;const v=speechSynthesis.getVoices();nlVoice=v.find(x=>/^nl[-_]NL/i.test(x.lang))||v.find(x=>/^nl/i.test(x.lang))||null}
+if(TTS){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}else{$("#warn").style.display="block"}
+const ICON=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>`;
+const spk=(text,sm,label)=>TTS?`<button class="spk${sm?" sm":""}" data-say="${esc(text)}" aria-label="${esc(label||"Lees voor")}">${ICON}</button>`:"";
+function speak(text,btn){
+  if(!TTS||!text)return;
+  speechSynthesis.cancel();
+  document.querySelectorAll(".spk.on").forEach(b=>b.classList.remove("on"));
+  const parts=String(text).replace(/…/g,"").replace(/\?(?=[ |]|$)/g,"?").split("|");
+  parts.forEach((p,i)=>{
+    const u=new SpeechSynthesisUtterance(p.replace(/(^|\s)\?(\s|$)/g,"$1vraagteken$2"));
+    u.lang="nl-NL";if(nlVoice)u.voice=nlVoice;u.rate=set.slow?0.7:0.9;
+    if(btn&&i===0)u.onstart=()=>btn.classList.add("on");
+    if(btn&&i===parts.length-1){u.onend=u.onerror=()=>btn.classList.remove("on")}
+    speechSynthesis.speak(u);
+  });
+}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-say]");if(b){e.preventDefault();speak(b.dataset.say,b)}});
+let userActed=false;
+const autoSay=t=>{if(set.auto&&userActed)speak(t)};
+
+function save(){try{localStorage.setItem(LID+":wk",week);localStorage.setItem("md",mode);localStorage.setItem("set",JSON.stringify(set))}catch(e){}}
+const inWeek=wk=>!week||wk===week;
+const pool=()=>W.filter(w=>inWeek(w[2]));
+function setBtns(){
+  document.querySelectorAll("#weeks button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.w===week));
+  document.querySelectorAll("#modes button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===mode));
+  document.querySelectorAll("[data-set]").forEach(b=>{b.setAttribute("aria-pressed",!!set[b.dataset.set]);if(!TTS&&b.dataset.set!=="easy")b.hidden=true});
+  document.body.classList.toggle("easy",set.easy);
+}
+function moveCar(){
+  const t=$("#track"),pct=total?done/total:0;
+  $("#car").style.left=`calc(8px + ${pct} * (${t.clientWidth}px - 140px))`;
+  $("#score").textContent=mode==="lijst"?"":`${done} van ${total} goed`;
+}
+
+/* ---- vragen maken ---- */
+function betQ(w,kind){
+  const others=shuf(W.filter(o=>o!==w&&o[1]!==w[1]&&!(w[4]&&o[4]===w[4])));
+  const same=others.filter(o=>o[2]===w[2]);
+  const pick=(same.length>=3?same:others).slice(0,3).map(o=>o[1]);
+  const noun=/^(de|het) /.test(w[0]),o=[w[1],...pick];
+  kind=kind||"bet";
+  if(kind==="syn")return {t:"syn",k:w[0],q:`Wat is een ander woord voor ${w[0]}?`,o};
+  if(kind==="om")return {t:"om",k:w[0],q:`Waar gaat het bij ${w[0]} vooral om?`,o};
+  if(kind==="zin")return {t:"zin",k:w[0],q:"Maak de zin af.",s:`${w[0][0].toUpperCase()+w[0].slice(1)} betekent …`,o};
+  return {t:"bet",k:w[0],q:`${noun&&Math.random()<.5?"Wat is":"Wat betekent"} ${w[0]}?`,o};
+}
+const tegQ=k=>({t:"teg",k,q:`Wat is het tegengestelde van ${k}?`,o:T[k]});
+function fromBank(b){
+  const q={...b};
+  if(b.t==="syn")q.q=`Wat is een ander woord voor ${b.k}?`;
+  if(b.t==="om")q.q=`Waar gaat het bij ${b.k} vooral om?`;
+  if(b.t==="past")q.q=`Wat past het best bij het woord ${b.k}?`;
+  if(b.t==="zin")q.q="Maak de zin af.";
+  if(b.t==="venn")q.q="Welk woord past in het midden?";
+  if(b.t==="trap")q.q="Welk woord past op de trap?";
+  if(b.t==="boom")q.q="Welk woord past in het boomdiagram?";
+  return q;
+}
+function bankWeek(b){return b.wk}
+function buildToets(){
+  const kinds=["bet","bet","syn","om","zin"];
+  const meaning=pool().map(w=>betQ(w,kinds[Math.random()*kinds.length|0]));
+  const bank=B.filter(b=>inWeek(b.wk)).map(fromBank);
+  const teg=shuf(pool().filter(w=>T[w[0]]).map(w=>w[0])).slice(0,week?4:6).map(tegQ);
+  const all=shuf([...meaning,...bank,...teg]);
+  return week?all:all.slice(0,30);
+}
+function wordOpts(w){
+  const others=shuf(W.filter(o=>o!==w&&o[1]!==w[1]&&!(w[4]&&o[4]===w[4])));
+  const same=others.filter(o=>o[2]===w[2]);
+  return [w[0],...(same.length>=3?same:others).slice(0,3).map(o=>o[0])];
+}
+function buildToets2(){
+  const qs=pool().map(w=>Math.random()<.6&&S[w[0]]
+    ?{t:"sit",k:w[0],q:"Welk woord past bij deze zin?",s:S[w[0]],o:wordOpts(w)}
+    :{t:"def",k:w[0],q:"Welk woord hoort bij deze betekenis?",s:w[1],o:wordOpts(w)});
+  const odd=ODD.filter(x=>week?x.wk===week:true).map(x=>({t:"odd",q:"Welk woord hoort er niet bij?",o:x.o,u:x.u}));
+  const all=shuf([...qs,...odd]);
+  return week?all:all.slice(0,30);
+}
+function figure(q){
+  if(q.t==="zin"||q.t==="sit"||q.t==="def")return `<p class="zin">${esc(q.s)}</p>`;
+  if(q.t==="venn")return `<div class="venn"><div class="ring l"></div><div class="ring r"></div><span>${esc(q.l)}</span><span class="qm">?</span><span>${esc(q.r)}</span></div>`;
+  if(q.t==="trap")return `<div class="trap">${q.st.slice().reverse().map((x,i)=>`<div class="step${x==="?"?" qm":""}" style="margin-left:${(q.st.length-1-i)*12}%">${esc(x)}</div>`).join("")}</div>`;
+  if(q.t==="boom")return `<div class="boom"><div class="step qm">?</div><div class="br">${q.br.map(x=>`<div class="step">${esc(x)}</div>`).join("")}</div></div>`;
+  return "";
+}
+function sayQ(q){
+  if(q.t==="zin")return `Maak de zin af.|${q.s}`;
+  if(q.t==="sit"||q.t==="def")return `${q.q}|${q.s}`;
+  if(q.t==="venn")return `${q.q}|Links staat: ${q.l}. Rechts staat: ${q.r}. Welk woord hoort bij allebei?`;
+  if(q.t==="trap")return `${q.q}|Van onder naar boven: ${q.st.map(x=>x==="?"?"vraagteken":x).join(", ")}.`;
+  if(q.t==="boom")return `${q.q}|Bij het vraagteken horen: ${q.br.slice(0,2).join(", ")} en ${q.br[2]}.`;
+  return q.q;
+}
+const BIG=["syn","bet","teg","om","past"];
+
+function start(){
+  setBtns();save();
+  let items;
+  if(mode==="toets")items=buildToets();
+  else if(mode==="toets2")items=buildToets2();
+  else if(mode==="bet")items=shuf(pool()).map(betQ);
+  else if(mode==="teg")items=shuf(pool().filter(w=>T[w[0]])).map(w=>tegQ(w[0]));
+  else items=shuf(pool());
+  queue=items;total=items.length;done=0;fout=0;
+  moveCar();
+  if(mode==="lijst")return lijst();
+  if(mode==="koppel")return koppelRonde();
+  next();
+}
+function next(){
+  moveCar();
+  if(!queue.length)return finish();
+  const q=queue[0];
+  if(mode==="kaart")return kaart(q);
+  const right=q.o[0],opts=shuf(q.o),L="abcd";
+  const head=BIG.includes(q.t)
+    ?`<p class="q">${esc(q.q.slice(0,q.q.lastIndexOf(q.k)))}</p><div class="qhead">${spk(sayQ(q),false,"Lees de vraag voor")}<h2 class="big">${esc(q.k)}?</h2></div>`
+    :`<div class="qhead">${spk(sayQ(q),false,"Lees de vraag voor")}<h2 class="mid">${esc(q.q)}</h2></div>${figure(q)}`;
+  const alles=[sayQ(q),...opts.map((o,i)=>`${L[i]}. ${o}`)].join("|");
+  $("#app").innerHTML=`${head}
+  ${TTS?`<button class="all" data-say="${esc(alles)}">${ICON} Lees alles voor</button>`:""}
+  <div class="opts">${opts.map((o,i)=>`<div class="opt"><button class="ans" data-i="${i}"><span class="let">${L[i]}</span>${esc(o)}</button>${spk(`${L[i]}. ${o}`,true,"Lees antwoord "+L[i]+" voor")}</div>`).join("")}</div>
+  <div class="fb" id="fb"></div>`;
+  autoSay(alles);
+  document.querySelectorAll(".opts .ans").forEach(b=>b.onclick=()=>{
+    const isOk=opts[+b.dataset.i]===right;
+    document.querySelectorAll(".opts .ans").forEach(x=>{x.disabled=true;if(opts[+x.dataset.i]===right)x.classList.add("good")});
+    if(!isOk)b.classList.add("bad");
+    queue.shift();
+    if(isOk)done++;else{fout++;queue.splice(Math.min(3,queue.length),0,q)}
+    const kop=isOk?"Goed zo!":"Bijna! Deze vraag komt straks terug.";
+    const w=WM[q.k];
+    const goed=`Het goede antwoord is: ${right}`;
+    const uitleg=q.u||(w?`${w[0]} betekent: ${w[1]}.`:"");
+    const fbSay=[kop,goed,uitleg,w&&!q.u?w[3]:""].filter(Boolean).join("|");
+    const fb=$("#fb");fb.classList.add("show");
+    fb.innerHTML=`<div class="qhead" style="margin:0">${spk(fbSay,true,"Lees uitleg voor")}<b>${kop}</b></div>
+    <p style="margin:8px 0 0">Het goede antwoord is: <strong>${esc(right)}</strong></p>
+    ${uitleg?`<p style="margin:6px 0 0">${esc(uitleg)}</p>`:""}
+    ${w&&!q.u?`<p class="ex">${esc(w[3])}</p>`:""}
+    <div class="row"><button class="go" id="nx">Volgende</button></div>`;
+    autoSay(fbSay);
+    moveCar();$("#nx").focus();$("#nx").onclick=next;
+  });
+}
+function koppelRonde(){
+  moveCar();
+  if(!queue.length)return finish();
+  const pick=[],rest=[];
+  for(const w of queue){
+    if(pick.length<5&&!pick.some(p=>p[1]===w[1]||(w[4]&&p[4]===w[4])))pick.push(w);else rest.push(w);
+  }
+  queue=rest;
+  const wrong=new Set();let sel=null,left=pick.length;
+  const L=shuf(pick),R=shuf(pick);
+  $("#app").innerHTML=`<div class="qhead">${spk("Koppel elk woord aan de goede betekenis. Tik eerst op een woord en dan op de betekenis die erbij hoort.",false,"Lees de uitleg voor")}<h2 class="mid">Welke betekenis hoort bij welk woord?</h2></div>
+  <div class="kop"><div class="kcol">${L.map(w=>`<button class="kc kw" data-s="w" data-k="${esc(w[0])}">${esc(w[0])}</button>`).join("")}</div>
+  <div class="kcol">${R.map(w=>`<button class="kc km" data-s="m" data-k="${esc(w[0])}">${esc(w[1])}</button>`).join("")}</div></div>
+  <div class="fb" id="fb"></div>`;
+  document.querySelectorAll(".kc").forEach(b=>b.onclick=()=>{
+    if(b.disabled)return;
+    if(set.auto)speak(b.textContent);
+    if(!sel||sel.dataset.s===b.dataset.s){
+      document.querySelectorAll(".kc.sel").forEach(x=>x.classList.remove("sel"));
+      sel=b;b.classList.add("sel");return;
+    }
+    const a=sel;sel=null;a.classList.remove("sel");
+    if(a.dataset.k===b.dataset.k){
+      [a,b].forEach(x=>{x.classList.add("good");x.disabled=true});
+      if(!wrong.has(a.dataset.k))done++;
+      moveCar();
+      if(--left===0){
+        pick.filter(w=>wrong.has(w[0])).forEach(w=>queue.push(w));
+        const msg=wrong.size?`Ronde klaar! ${wrong.size===1?"Eén woord komt":wrong.size+" woorden komen"} straks nog een keer terug.`:"Ronde klaar, alles in één keer goed!";
+        const fb=$("#fb");fb.classList.add("show");
+        fb.innerHTML=`<div class="qhead" style="margin:0">${spk(msg,true)}<b>${msg}</b></div><div class="row"><button class="go" id="nx">${queue.length?"Volgende ronde":"Naar de finish"}</button></div>`;
+        if(set.auto)setTimeout(()=>speak(msg),700);
+        $("#nx").focus();$("#nx").onclick=koppelRonde;
+      }
+    }else{
+      wrong.add(a.dataset.s==="w"?a.dataset.k:b.dataset.k);
+      wrong.add(a.dataset.s==="m"?a.dataset.k:b.dataset.k);
+      [a,b].forEach(x=>{x.classList.add("bad");setTimeout(()=>x.classList.remove("bad"),700)});
+    }
+  });
+}
+function kaart(w){
+  let open=false;
+  const draw=()=>{
+    const say=open?`${w[0]}. ${w[1]}.|${w[3]}`:w[0];
+    $("#app").innerHTML=`<p class="q">Weet je wat dit betekent? Tik op de kaart om te kijken.</p>
+    <div class="qhead">${spk(say,false,"Lees de kaart voor")}</div>
+    <button class="flip" id="flip">${open?`<div><p style="margin:0 0 6px;font-size:1.2em">${esc(w[1])}</p><p class="ex">${esc(w[3])}</p></div>`:`<span class="big">${esc(w[0])}</span>`}</button>
+    ${open?`<div class="row"><button class="ok" id="yes">Wist ik!</button><button class="go" id="no">Nog oefenen</button></div>`:""}`;
+    autoSay(say);
+    $("#flip").onclick=()=>{open=!open;draw()};
+    if(open){
+      $("#yes").onclick=()=>{queue.shift();done++;next()};
+      $("#no").onclick=()=>{queue.shift();queue.splice(Math.min(3,queue.length),0,w);next()};
+    }
+  };
+  draw();
+}
+function finish(){
+  moveCar();
+  const msg=mode==="kaart"?"Alle kaartjes gekend!":fout===0?"Alles in één keer goed. Topsnelheid!":`Finish! Je had ${fout} keer een foutje, maar alles is nu goed.`;
+  $("#app").innerHTML=`<div class="qhead">${spk(msg,false)}<h2 class="mid">${msg}</h2></div><p>Kies een andere oefening of week, of doe deze nog een keer. De vragen staan dan in een andere volgorde.</p>
+  <div class="row"><button class="go" id="again">Nog een keer</button></div>`;
+  autoSay(msg);
+  $("#again").onclick=start;
+}
+function lijst(){
+  $("#app").innerHTML=`<table><tbody>${pool().map(w=>{const say=`${w[0]}. ${w[1]}.|${w[3]}`+(T[w[0]]?`|Tegengestelde: ${T[w[0]][0]}.`:"");return `<tr><td><div style="display:flex;gap:8px;align-items:flex-start">${spk(say,true,"Lees "+w[0]+" voor")}<div>${esc(w[0])}<div class="wk">week ${w[2]}</div></div></div></td><td>${esc(w[1])}<p class="ex">${esc(w[3])}</p>${T[w[0]]?`<div class="wk">Tegengestelde: ${esc(T[w[0]][0])}</div>`:""}</td></tr>`}).join("")}</tbody></table>`;
+}
+document.querySelectorAll("#weeks button").forEach(b=>b.onclick=()=>{userActed=true;week=+b.dataset.w;start()});
+document.querySelectorAll("#modes button").forEach(b=>b.onclick=()=>{userActed=true;mode=b.dataset.m;start()});
+document.querySelectorAll("[data-set]").forEach(b=>b.onclick=()=>{userActed=true;const k=b.dataset.set;set[k]=!set[k];setBtns();save();if(k==="slow")speak(set.slow?"Ik praat nu langzaam.":"Ik praat nu gewoon.");if(k==="auto"&&!set.auto&&TTS)speechSynthesis.cancel()});
+document.addEventListener("pointerdown",()=>{userActed=true},{once:true});
+const ro=new ResizeObserver(moveCar);ro.observe($("#track"));
+start();
+}
+}
+</script>
+</body>
+</html>
